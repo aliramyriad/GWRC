@@ -4,12 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GWRC Park Issue Reporter</title>
+  <link rel="preconnect" href="https://use.typekit.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Leaflet map -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 
-  <!-- App styles -->
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20260421b">
 </head>
 <body>
 
@@ -18,7 +20,7 @@
     <div class="modal">
       <div class="modal-icon">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#0F6E56"/>
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#fff"/>
         </svg>
       </div>
       <h3>Share your location?</h3>
@@ -26,6 +28,24 @@
       <div class="modal-btns">
         <button class="modal-allow" onclick="allowLocation()">Allow location access</button>
         <button class="modal-skip" onclick="skipLocation()">Skip — I'll describe it instead</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PHOTO SOURCE (mobile-friendly: library vs camera) ─────────────── -->
+  <div class="modal-overlay" id="photoSourceModal" role="dialog" aria-modal="true" aria-labelledby="photoSourceTitle" onclick="if(event.target===this)closePhotoSourceModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" fill="#fff"/>
+        </svg>
+      </div>
+      <h3 id="photoSourceTitle">Add a photo</h3>
+      <p>Choose whether to pick from your photo library or use your camera.</p>
+      <div class="modal-btns">
+        <button type="button" class="modal-allow" onclick="pickPhotoFromGallery()">Photo library</button>
+        <button type="button" class="modal-allow modal-allow--outline" onclick="pickPhotoFromCamera()">Take a photo</button>
+        <button type="button" class="modal-skip" onclick="closePhotoSourceModal()">Cancel</button>
       </div>
     </div>
   </div>
@@ -38,7 +58,7 @@
       <div id="dp-img-wrap"></div>
       <div id="dp-rows"></div>
       <div style="margin-top:16px;">
-        <label style="font-size:13px;color:#666;display:block;margin-bottom:6px;">Update status</label>
+        <label class="detail-status-label">Update status</label>
         <select class="status-select" id="dp-status" onchange="updateStatus()">
           <option value="New">New</option>
           <option value="In Progress">In Progress</option>
@@ -51,53 +71,152 @@
   <!-- ════════════════════════════════════════════════════════════════════ -->
   <!-- USER PAGE                                                           -->
   <!-- ════════════════════════════════════════════════════════════════════ -->
-  <div class="page active" id="userPage">
+  <div class="page active user-page--landing" id="userPage">
 
     <nav class="nav">
-      <div class="nav-brand">
+      <button type="button" class="nav-brand nav-brand--home" onclick="goToUserHome()" aria-label="Go to start — Greater Wellington">
         <div class="nav-logo">
-          <svg viewBox="0 0 24 24" fill="#00573F">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
-          </svg>
+          <img src="images/GWRC-Logo-ONLY.png" alt="" class="nav-logo-img" width="44" height="44">
         </div>
-        Greater Wellington
-      </div>
-      <button class="nav-link" onclick="showAdmin()">Admin</button>
+        <span class="nav-brand-text">Greater Wellington</span>
+      </button>
+      <button type="button" class="nav-link nav-admin-btn" onclick="showAdmin()">Admin</button>
     </nav>
 
     <div class="user-container">
 
-      <!-- Report form -->
       <div id="reportForm">
-        <p class="page-title">Report a park issue</p>
-        <p class="page-sub">Help us keep Greater Wellington parks in great shape.</p>
+        <div id="userLandingSection">
+          <header class="user-intro user-intro--landing" aria-labelledby="landing-heading">
+            <h1 id="landing-heading" class="sr-only">GWRC Park Issue Reporter</h1>
+            <div class="user-intro-hero">
+              <p class="page-sub">Help protect the parks you love.</p>
+              <div class="user-landing-logo-wrap">
+                <img src="images/GWRC-Logo-Colour__ExtRewriteWyJwbmciLCJ3ZWJwIl0.jpeg" alt="" class="user-landing-logo-img" width="500" height="130">
+              </div>
+              <p class="user-landing-accent">Fast. Easy. Community-powered.</p>
+              <div class="user-landing-actions">
+                <button type="button" class="submit-btn park-continue-btn user-landing-report-btn" onclick="userStartReportFlow()">Make a report</button>
+                <button type="button" class="submit-btn user-landing-idea-btn" onclick="userStartIdeaFlow()">Share a park idea</button>
+                <button type="button" class="user-landing-admin" onclick="showAdmin()">Admin</button>
+              </div>
+              <div class="user-landing-trust" aria-label="Quick info">
+                <span class="user-landing-trust-item">Under 1 minute</span>
+                <span class="user-landing-trust-item">Location helps crews respond faster</span>
+                <span class="user-landing-trust-item">Instant reference number</span>
+              </div>
+            </div>
+          </header>
+        </div>
 
-        <!-- Step 1: Photo -->
-        <div class="step-card">
+        <div id="ideaRequestSection" style="display: none;">
+          <header class="report-form-title-wrap" aria-labelledby="idea-heading">
+            <h1 id="idea-heading" class="page-title page-title--report">Share a park idea</h1>
+          </header>
+          <div class="step-card step-card--idea">
+            <div class="step-label">Tell us your idea</div>
+            <p class="park-picker-hint">Share something you would like to see in one of our parks.</p>
+            <label class="park-select-label" for="ideaParkSelect">Park location</label>
+            <select id="ideaParkSelect" class="park-select-full" onchange="onIdeaParkSelectForMap()">
+              <option value="">Select a park…</option>
+              <option value="Akatarawa Forest">Akatarawa Forest</option>
+              <option value="Battle Hill Farm Forest Park">Battle Hill Farm Forest Park</option>
+              <option value="Belmont Regional Park">Belmont Regional Park</option>
+              <option value="East Harbour Regional Park">East Harbour Regional Park</option>
+              <option value="Kaitoke Regional Park">Kaitoke Regional Park</option>
+              <option value="Pakuratahi Forest">Pakuratahi Forest</option>
+              <option value="Queen Elizabeth Park">Queen Elizabeth Park</option>
+              <option value="Wainuiomata Recreation Area">Wainuiomata Recreation Area</option>
+              <option value="Lake Wairarapa">Lake Wairarapa</option>
+              <option value="Lake Ōnoke">Lake Ōnoke</option>
+              <option value="Lake Pounui">Lake Pounui</option>
+              <option value="Lake Waitawa">Lake Waitawa</option>
+              <option value="Lake Kohangatera">Lake Kohangatera</option>
+              <option value="Lake Kohangapiripiric">Lake Kohangapiripiric</option>
+            </select>
+            <label class="park-select-label idea-map-label">Where in the park? <span class="label-optional">(optional)</span></label>
+            <p class="idea-map-hint">Tap anywhere on the map to place a pin; drag the pin to fine-tune.</p>
+            <div class="idea-map-wrap">
+              <div id="idea-request-map" aria-label="Map: tap to place your idea location"></div>
+            </div>
+            <p class="idea-map-loc-status" id="ideaMapLocStatus" role="status"></p>
+            <button type="button" class="idea-map-clear-btn is-hidden" id="ideaMapClearBtn" onclick="clearIdeaMapPin()">Clear pin</button>
+            <label class="park-select-label" for="ideaInput">What would you like?</label>
+            <textarea id="ideaInput" placeholder="Example: More picnic tables near the playground..." rows="4"></textarea>
+            <button type="button" class="submit-btn" onclick="submitIdeaRequest()">Submit idea</button>
+            <button type="button" class="new-report-btn idea-back-btn" onclick="newReport()">Back</button>
+          </div>
+        </div>
+        
+        <div id="parkPickerSection" style="display: none;">
+          <div class="step-card step-card--park">
+            <div class="step-label">Which park?</div>
+            <p class="park-picker-hint">Choose the park this report is about. You’ll fill in the rest of the form next.</p>
+            <label class="park-select-label" for="userParkSelect">Park location</label>
+            <select id="userParkSelect" class="park-select-full">
+              <option value="">Select a park…</option>
+              <option value="Akatarawa Forest">Akatarawa Forest</option>
+              <option value="Battle Hill Farm Forest Park">Battle Hill Farm Forest Park</option>
+              <option value="Belmont Regional Park">Belmont Regional Park</option>
+              <option value="East Harbour Regional Park">East Harbour Regional Park</option>
+              <option value="Kaitoke Regional Park">Kaitoke Regional Park</option>
+              <option value="Pakuratahi Forest">Pakuratahi Forest</option>
+              <option value="Queen Elizabeth Park">Queen Elizabeth Park</option>
+              <option value="Wainuiomata Recreation Area">Wainuiomata Recreation Area</option>
+              <option value="Lake Wairarapa">Lake Wairarapa</option>
+              <option value="Lake Ōnoke">Lake Ōnoke</option>
+              <option value="Lake Pounui">Lake Pounui</option>
+              <option value="Lake Waitawa">Lake Waitawa</option>
+              <option value="Lake Kohangatera">Lake Kohangatera</option>
+              <option value="Lake Kohangapiripiric">Lake Kohangapiripiric</option>
+            </select>
+            <button type="button" class="submit-btn park-continue-btn" onclick="userContinueAfterParkSelect()">Continue to report</button>
+          </div>
+        </div>
+
+        <div id="reportFormMain" class="report-form-main" style="display: none;">
+        <header class="report-form-title-wrap" aria-labelledby="page-heading">
+          <h1 id="page-heading" class="page-title page-title--report">Report an issue</h1>
+        </header>
+        <div class="selected-park-banner">
+          <span>Park: <strong id="selectedParkBannerLabel"></strong></span>
+          <button type="button" class="park-change-btn" onclick="userChangePark()">Change park</button>
+        </div>
+
+        <div class="report-form-steps">
+        <div class="step-card step-card--1">
           <div class="step-label">Step 1 — Photo</div>
-          <div class="photo-upload" id="photoUploadArea">
-            <input type="file" accept="image/*" capture="environment" id="photoInput" onchange="handlePhoto(this)">
+          <div
+            class="photo-upload"
+            id="photoUploadArea"
+            role="button"
+            tabindex="0"
+            aria-label="Add photos. Choose photo library or camera."
+            onclick="openPhotoSourceModal()"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPhotoSourceModal();}"
+          >
+            <input type="file" id="photoInputGallery" class="sr-only" accept="image/*" multiple onchange="handlePhoto(this)">
+            <input type="file" id="photoInputCamera" class="sr-only" accept="image/*" capture="environment" onchange="handlePhoto(this)">
             <div class="photo-upload-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                <path d="M20 5h-3.17L15 3H9L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-8 13c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" fill="#888780"/>
-                <circle cx="12" cy="13" r="3" fill="#888780"/>
+                <path d="M20 5h-3.17L15 3H9L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-8 13c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" fill="#fff"/>
+                <circle cx="12" cy="13" r="3" fill="#fff"/>
               </svg>
             </div>
             <div class="photo-upload-text">
-              Take a photo or choose from gallery
-              <span>Tap to open camera</span>
+              Tap to add photos
+              <span>Photo library (several at once) or camera — works on phones and tablets</span>
             </div>
           </div>
-          <img class="photo-preview" id="photoPreview" alt="Preview">
+          <div class="photo-previews" id="photoPreviews" aria-live="polite"></div>
         </div>
 
-        <!-- Step 2: Location -->
-        <div class="step-card">
+        <div class="step-card step-card--2">
           <div class="step-label">Step 2 — Location</div>
           <div class="location-box">
             <div class="loc-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#0F6E56"/>
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#fff"/>
               </svg>
             </div>
             <div class="loc-text">
@@ -109,12 +228,11 @@
           <div class="loc-status" id="locStatus"></div>
           <div class="user-loc-map-wrap" id="user-loc-map-wrap" aria-hidden="true">
             <div id="user-loc-map"></div>
-            <p class="user-loc-map-caption">This is where your report will appear on the map.</p>
+            <p class="user-loc-map-caption">The shaded outline shows your selected park (approximate). Your pin is the exact spot for staff.</p>
           </div>
         </div>
 
-        <!-- Step 3: Category -->
-        <div class="step-card">
+        <div class="step-card step-card--3">
           <div class="step-label">Step 3 — Category</div>
           <div class="cat-grid">
             <button class="cat-btn" onclick="selectCat(this, 'Damaged infrastructure')">Damaged infrastructure</button>
@@ -126,24 +244,24 @@
           </div>
         </div>
 
-        <!-- Step 4: Description -->
-        <div class="step-card">
+        <div class="step-card step-card--4">
           <div class="step-label">Step 4 — Description</div>
           <textarea id="descInput" placeholder="Briefly describe the issue (optional)..." rows="3"></textarea>
         </div>
 
         <button class="submit-btn" onclick="submitReport()">Submit report</button>
+        </div>
+        </div>
       </div>
 
-      <!-- Success screen -->
       <div class="success-screen" id="successScreen">
         <div class="success-icon">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
-            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#0F6E56"/>
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#A9C23F"/>
           </svg>
         </div>
-        <p style="font-size:18px;font-weight:500;margin-bottom:8px;">Report submitted</p>
-        <p style="font-size:14px;color:#666;">Thank you for helping keep Greater Wellington parks great.</p>
+        <p class="success-title" id="successTitle">Report submitted</p>
+        <p class="success-sub" id="successSub">Thank you for helping keep Greater Wellington parks great.</p>
         <div class="ref-badge">Reference <strong id="refNum"></strong></div>
         <br>
         <button class="new-report-btn" onclick="newReport()">Submit another report</button>
@@ -158,18 +276,16 @@
   <div class="page" id="adminPage">
 
     <nav class="nav">
-      <div class="nav-brand">
+      <button type="button" class="nav-brand nav-brand--home" onclick="goToUserHome()" aria-label="Go to start — Greater Wellington">
         <div class="nav-logo">
-          <svg viewBox="0 0 24 24" fill="#00573F">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
-          </svg>
+          <img src="images/GWRC-Logo-ONLY.png" alt="" class="nav-logo-img" width="44" height="44">
         </div>
-        Admin — Park Reports
-      </div>
+        <span class="nav-brand-text">Greater Wellington</span>
+        <span class="nav-brand-meta">Admin — Data</span>
+      </button>
       <button class="nav-link" onclick="showUser()">Back to report</button>
     </nav>
 
-    <!-- Login -->
     <div id="adminLogin">
       <div class="login-wrap">
         <div class="login-card">
@@ -190,45 +306,257 @@
       </div>
     </div>
 
-    <!-- Dashboard -->
     <div id="adminDash" style="display:none;">
       <div class="admin-container">
-        <p class="admin-title">Reports dashboard</p>
-
-        <!-- Stats -->
-        <div class="stats-row">
-          <div class="stat-card">
-            <div class="stat-label">Total reports</div>
-            <div class="stat-num" id="statTotal">0</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Open</div>
-            <div class="stat-num" id="statOpen">0</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Resolved</div>
-            <div class="stat-num" id="statResolved">0</div>
-          </div>
+        <div class="admin-view-tabs" role="tablist" aria-label="Admin section">
+          <button type="button" class="admin-view-tab active" id="adminTabMap" role="tab" aria-selected="true" aria-controls="adminPageMap" onclick="setAdminView('map', this)">Map &amp; records</button>
+          <button type="button" class="admin-view-tab" id="adminTabData" role="tab" aria-selected="false" aria-controls="adminPageData" onclick="setAdminView('data', this)">Data</button>
         </div>
 
-        <!-- Map -->
-        <div class="map-card">
-          <div class="map-header">Report locations — Greater Wellington</div>
-          <div id="admin-map"></div>
-        </div>
+        <div id="adminPageData" class="admin-view-page is-hidden">
+          <p class="admin-title">Data — reports &amp; suggestions</p>
 
-        <!-- Reports list -->
-        <div class="reports-card">
-          <div class="reports-header">
-            <span class="reports-title">All reports</span>
-            <div class="filter-row">
-              <button class="filter-btn active" onclick="filterReports('all', this)">All</button>
-              <button class="filter-btn" onclick="filterReports('New', this)">New</button>
-              <button class="filter-btn" onclick="filterReports('In Progress', this)">In progress</button>
-              <button class="filter-btn" onclick="filterReports('Resolved', this)">Resolved</button>
+          <div class="stats-row">
+            <div class="stat-card stat-card--total">
+              <div class="stat-label">Total reports</div>
+              <div class="stat-num" id="statTotal">0</div>
+            </div>
+            <div class="stat-card stat-card--open">
+              <div class="stat-label">Open</div>
+              <div class="stat-num" id="statOpen">0</div>
+            </div>
+            <div class="stat-card stat-card--resolved">
+              <div class="stat-label">Resolved</div>
+              <div class="stat-num" id="statResolved">0</div>
             </div>
           </div>
-          <div id="reportsList"></div>
+          <div class="stats-row stats-row--requests">
+            <div class="stat-card stat-card--request-total">
+              <div class="stat-label">Total suggestions</div>
+              <div class="stat-num" id="statReqTotal">0</div>
+            </div>
+            <div class="stat-card stat-card--request-open">
+              <div class="stat-label">Open suggestions</div>
+              <div class="stat-num" id="statReqOpen">0</div>
+            </div>
+            <div class="stat-card stat-card--request-resolved">
+              <div class="stat-label">Resolved suggestions</div>
+              <div class="stat-num" id="statReqResolved">0</div>
+            </div>
+          </div>
+
+          <div class="insights-card" id="adminInsights" aria-label="Summary charts">
+            <div class="insights-filter-row">
+              <label class="insights-filter-label" for="insightsParkFilter">Data — park</label>
+              <select id="insightsParkFilter" class="admin-park-filter-select insights-park-select" onchange="onInsightsParkFilterChange()" aria-label="Filter summary charts by park">
+                <option value="all">All parks</option>
+                <option value="Akatarawa Forest">Akatarawa Forest</option>
+                <option value="Battle Hill Farm Forest Park">Battle Hill Farm Forest Park</option>
+                <option value="Belmont Regional Park">Belmont Regional Park</option>
+                <option value="East Harbour Regional Park">East Harbour Regional Park</option>
+                <option value="Kaitoke Regional Park">Kaitoke Regional Park</option>
+                <option value="Pakuratahi Forest">Pakuratahi Forest</option>
+                <option value="Queen Elizabeth Park">Queen Elizabeth Park</option>
+                <option value="Wainuiomata Recreation Area">Wainuiomata Recreation Area</option>
+                <option value="Lake Wairarapa">Lake Wairarapa</option>
+                <option value="Lake Ōnoke">Lake Ōnoke</option>
+                <option value="Lake Pounui">Lake Pounui</option>
+                <option value="Lake Waitawa">Lake Waitawa</option>
+                <option value="Lake Kohangatera">Lake Kohangatera</option>
+                <option value="Lake Kohangapiripiric">Lake Kohangapiripiric</option>
+              </select>
+            </div>
+            <p class="park-breakdown-sub">Select a park once here. The detailed charts below update automatically.</p>
+          </div>
+
+          <div class="insights-card" id="adminTrendsCard" aria-label="Trends over time">
+            <div class="trend-range-row" role="group" aria-label="Trend chart time range">
+              <span class="trend-range-label">Range</span>
+              <div class="trend-range-btns">
+                <button type="button" class="filter-btn trend-range-btn" data-trend-range="1w" onclick="setAdminTrendRange('1w', this)">1 week</button>
+                <button type="button" class="filter-btn trend-range-btn" data-trend-range="1m" onclick="setAdminTrendRange('1m', this)">1 month</button>
+                <button type="button" class="filter-btn trend-range-btn" data-trend-range="6m" onclick="setAdminTrendRange('6m', this)">6 months</button>
+                <button type="button" class="filter-btn trend-range-btn active" data-trend-range="1y" onclick="setAdminTrendRange('1y', this)">1 year</button>
+                <button type="button" class="filter-btn trend-range-btn" data-trend-range="3y" onclick="setAdminTrendRange('3y', this)">3 years</button>
+                <button type="button" class="filter-btn trend-range-btn" data-trend-range="all" onclick="setAdminTrendRange('all', this)">All time</button>
+              </div>
+            </div>
+            <div class="insights-chart-panel">
+              <div class="insights-panel-title" id="adminTrendTitle">Trends over time — reports vs suggestions (all parks)</div>
+              <div class="insights-chart-canvas-wrap">
+                <canvas id="adminTrendChart" aria-label="Trend chart for reports and suggestions"></canvas>
+              </div>
+            </div>
+            <p class="insights-chart-fallback is-hidden" id="adminTrendFallback"></p>
+          </div>
+
+          <div class="insights-card" id="adminArchiveCard" aria-label="Archived records">
+            <div class="insights-chart-panel">
+              <div class="insights-panel-title">Archived records (shared)</div>
+              <p class="park-breakdown-sub">Resolved reports and suggestions are archived to Supabase and hidden from active lists.</p>
+              <div id="adminArchiveSummary"></div>
+            </div>
+          </div>
+
+          <div class="park-breakdown-card" id="adminParkBreakdownReports" aria-label="Issue reports by park">
+            <div class="park-breakdown-header">Issue reports by park</div>
+            <p class="park-breakdown-sub">Uses <strong>Charts — park</strong>. The chart shows <strong>open</strong> issue reports. The table counts <strong>all</strong> issue reports in scope.</p>
+            <div class="insights-chart-panel park-breakdown-chart-panel">
+              <div class="insights-panel-title" id="parkBreakdownChartTitleReports">Open issue reports by park</div>
+              <div class="insights-chart-canvas-wrap park-breakdown-chart-wrap">
+                <canvas id="adminChartByParkReports" aria-label="Open issue reports by park or category"></canvas>
+              </div>
+            </div>
+            <div class="park-breakdown-table-block">
+              <div class="insights-panel-title" id="parkBreakdownIssueTableTitleReports">Issue categories by park</div>
+              <div class="park-breakdown-table-scroll">
+                <div class="park-breakdown-table-host" id="parkIssueCategoryTableReports"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="park-breakdown-card" id="adminParkBreakdownRequests" aria-label="Park suggestions by park">
+            <div class="park-breakdown-header">Park suggestions by park</div>
+            <p class="park-breakdown-sub">Uses <strong>Charts — park</strong>. The chart shows <strong>open</strong> suggestions. The table counts <strong>all</strong> suggestions in scope.</p>
+            <div class="insights-chart-panel park-breakdown-chart-panel">
+              <div class="insights-panel-title" id="parkBreakdownChartTitleRequests">Open park suggestions by park</div>
+              <div class="insights-chart-canvas-wrap park-breakdown-chart-wrap">
+                <canvas id="adminChartByParkRequests" aria-label="Open suggestions by park or theme"></canvas>
+              </div>
+            </div>
+            <div class="park-breakdown-table-block">
+              <div class="insights-panel-title" id="parkBreakdownIdeaTableTitleRequests">Park suggestions — theme by park</div>
+              <div class="park-breakdown-table-scroll">
+                <div class="park-breakdown-table-host" id="parkIdeaThemeTableRequests"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-card" id="adminDataHeatmapCard">
+            <div class="map-header">Suggestions heatmap</div>
+            <p class="map-sub">Shows denser heat where more park suggestions overlap. Filter by park and suggestion theme.</p>
+            <div class="map-filter-row" role="group" aria-label="Filter heatmap by park and category">
+              <label class="map-filter-label map-filter-label--select" for="dataHeatParkFilter">Park</label>
+              <select id="dataHeatParkFilter" class="admin-park-filter-select map-heat-category-select" onchange="onDataHeatParkChange()">
+                <option value="all">All parks</option>
+                <option value="Akatarawa Forest">Akatarawa Forest</option>
+                <option value="Battle Hill Farm Forest Park">Battle Hill Farm Forest Park</option>
+                <option value="Belmont Regional Park">Belmont Regional Park</option>
+                <option value="East Harbour Regional Park">East Harbour Regional Park</option>
+                <option value="Kaitoke Regional Park">Kaitoke Regional Park</option>
+                <option value="Pakuratahi Forest">Pakuratahi Forest</option>
+                <option value="Queen Elizabeth Park">Queen Elizabeth Park</option>
+                <option value="Wainuiomata Recreation Area">Wainuiomata Recreation Area</option>
+                <option value="Lake Wairarapa">Lake Wairarapa</option>
+                <option value="Lake Ōnoke">Lake Ōnoke</option>
+                <option value="Lake Pounui">Lake Pounui</option>
+                <option value="Lake Waitawa">Lake Waitawa</option>
+                <option value="Lake Kohangatera">Lake Kohangatera</option>
+                <option value="Lake Kohangapiripiric">Lake Kohangapiripiric</option>
+              </select>
+              <label class="map-filter-label map-filter-label--select" for="dataHeatCategoryFilter">Theme</label>
+              <select id="dataHeatCategoryFilter" class="admin-park-filter-select map-heat-category-select" onchange="onDataHeatCategoryChange()">
+                <option value="all">All themes</option>
+                <option value="Amenities">Amenities</option>
+                <option value="Tracks &amp; Access">Tracks &amp; Access</option>
+                <option value="Safety &amp; Security">Safety &amp; Security</option>
+                <option value="Family &amp; Recreation">Family &amp; Recreation</option>
+                <option value="Nature &amp; Environment">Nature &amp; Environment</option>
+                <option value="Facilities Upgrades">Facilities Upgrades</option>
+                <option value="Events &amp; Community">Events &amp; Community</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div id="admin-data-heatmap"></div>
+          </div>
+        </div>
+
+        <div id="adminPageMap" class="admin-view-page">
+          <p class="admin-title">Map &amp; records</p>
+
+          <div class="map-card">
+            <div class="map-header">Map — reports &amp; suggestions</div>
+            <p class="map-sub">Numbered pins are issue reports; 💡 pins are park suggestions. Park and status filters match the list below.</p>
+            <div class="map-filter-row" role="group" aria-label="Choose which pins appear on the map">
+              <span class="map-filter-label">Show on map</span>
+              <div class="map-filter-btns">
+                <button type="button" class="filter-btn map-pin-filter-btn active" data-map-filter="all" onclick="setMapPinFilter('all', this)">All</button>
+                <button type="button" class="filter-btn map-pin-filter-btn" data-map-filter="reports" onclick="setMapPinFilter('reports', this)">Reports only</button>
+                <button type="button" class="filter-btn map-pin-filter-btn" data-map-filter="requests" onclick="setMapPinFilter('requests', this)">Suggestions only</button>
+              </div>
+            </div>
+            <div id="admin-map"></div>
+          </div>
+
+          <div class="reports-card">
+            <div class="reports-header">
+              <div class="admin-table-toggle" role="tablist" aria-label="Switch list">
+                <button type="button" class="filter-btn admin-table-btn active" id="adminShowReportsBtn" onclick="switchAdminTable('reports', this)">Reports</button>
+                <button type="button" class="filter-btn admin-table-btn" id="adminShowRequestsBtn" onclick="switchAdminTable('requests', this)">Suggestions</button>
+              </div>
+            </div>
+            <div class="reports-header" id="reportsControls">
+              <div class="reports-title-block">
+                <label class="reports-filter-label" for="adminParkFilter">View reports</label>
+                <select id="adminParkFilter" class="admin-park-filter-select" onchange="onAdminParkFilterChange()" aria-label="Filter reports by park">
+                  <option value="all">All parks</option>
+                  <option value="Akatarawa Forest">Akatarawa Forest</option>
+                  <option value="Battle Hill Farm Forest Park">Battle Hill Farm Forest Park</option>
+                  <option value="Belmont Regional Park">Belmont Regional Park</option>
+                  <option value="East Harbour Regional Park">East Harbour Regional Park</option>
+                  <option value="Kaitoke Regional Park">Kaitoke Regional Park</option>
+                  <option value="Pakuratahi Forest">Pakuratahi Forest</option>
+                  <option value="Queen Elizabeth Park">Queen Elizabeth Park</option>
+                  <option value="Wainuiomata Recreation Area">Wainuiomata Recreation Area</option>
+                  <option value="Lake Wairarapa">Lake Wairarapa</option>
+                  <option value="Lake Ōnoke">Lake Ōnoke</option>
+                  <option value="Lake Pounui">Lake Pounui</option>
+                  <option value="Lake Waitawa">Lake Waitawa</option>
+                  <option value="Lake Kohangatera">Lake Kohangatera</option>
+                  <option value="Lake Kohangapiripiric">Lake Kohangapiripiric</option>
+                </select>
+              </div>
+              <div class="filter-row">
+                <button type="button" class="filter-btn status-filter-btn active" onclick="filterReports('all', this)">All</button>
+                <button type="button" class="filter-btn status-filter-btn" onclick="filterReports('New', this)">New</button>
+                <button type="button" class="filter-btn status-filter-btn" onclick="filterReports('In Progress', this)">In progress</button>
+                <button type="button" class="filter-btn status-filter-btn" onclick="filterReports('Resolved', this)">Resolved</button>
+              </div>
+            </div>
+            <div class="reports-header is-hidden" id="requestsControls">
+              <div class="reports-title-block">
+                <label class="reports-filter-label" for="adminParkFilterRequests">View suggestions</label>
+                <select id="adminParkFilterRequests" class="admin-park-filter-select" onchange="onAdminParkFilterChange('adminParkFilterRequests')" aria-label="Filter suggestions by park">
+                  <option value="all">All parks</option>
+                  <option value="Akatarawa Forest">Akatarawa Forest</option>
+                  <option value="Battle Hill Farm Forest Park">Battle Hill Farm Forest Park</option>
+                  <option value="Belmont Regional Park">Belmont Regional Park</option>
+                  <option value="East Harbour Regional Park">East Harbour Regional Park</option>
+                  <option value="Kaitoke Regional Park">Kaitoke Regional Park</option>
+                  <option value="Pakuratahi Forest">Pakuratahi Forest</option>
+                  <option value="Queen Elizabeth Park">Queen Elizabeth Park</option>
+                  <option value="Wainuiomata Recreation Area">Wainuiomata Recreation Area</option>
+                  <option value="Lake Wairarapa">Lake Wairarapa</option>
+                  <option value="Lake Ōnoke">Lake Ōnoke</option>
+                  <option value="Lake Pounui">Lake Pounui</option>
+                  <option value="Lake Waitawa">Lake Waitawa</option>
+                  <option value="Lake Kohangatera">Lake Kohangatera</option>
+                  <option value="Lake Kohangapiripiric">Lake Kohangapiripiric</option>
+                </select>
+              </div>
+              <div class="filter-row">
+                <button type="button" class="filter-btn request-status-filter-btn active" onclick="filterRequests('all', this)">All</button>
+                <button type="button" class="filter-btn request-status-filter-btn" onclick="filterRequests('New', this)">New</button>
+                <button type="button" class="filter-btn request-status-filter-btn" onclick="filterRequests('In Progress', this)">In progress</button>
+                <button type="button" class="filter-btn request-status-filter-btn" onclick="filterRequests('Resolved', this)">Resolved</button>
+              </div>
+            </div>
+            <div class="reports-search-row">
+              <input type="search" id="adminRefSearch" class="admin-ref-search" placeholder="Search by reference (e.g. GW-123456)" autocomplete="off" aria-label="Search by reference number" oninput="renderAdminTables()">
+            </div>
+            <div id="reportsTable"></div>
+            <div id="requestsTable" class="is-hidden"></div>
+          </div>
         </div>
 
       </div>
@@ -238,8 +566,15 @@
 
   <!-- ── Scripts ──────────────────────────────────────────────────────── -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
-  <script src="js/app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    window.GWRC_SUPABASE_URL = 'https://rtlpzmxohdlkmkaxoijb.supabase.co';
+    window.GWRC_SUPABASE_ANON_KEY = 'sb_publishable_6VFO1XLe62wCrtR5PeV6ig_iEr4UPeD';
+  </script>
+  <script src="js/app.js?v=20260429b"></script>
 
 </body>
 </html>
